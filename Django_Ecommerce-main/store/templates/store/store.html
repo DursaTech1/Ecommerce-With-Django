@@ -1,0 +1,83 @@
+{% extends 'store/main.html' %}
+{% load static %}
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Store</h3>
+        <div class="d-flex align-items-center gap-3">
+                <small class="text-muted">Welcome, {{request.user}}</small>
+                <select id="sort-select" name="sort" class="form-select form-select-sm" aria-label="Sort products">
+                    <option value="">Sort: Popular</option>
+                    <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                </select>
+        </div>
+    </div>
+
+    <div class="row g-3">
+    
+        <script>
+            // loading skeletons for search/sort
+            (function(){
+                const searchForm = document.getElementById('nav-search-form') || document.getElementById('search-form')
+                const sortSelect = document.getElementById('sort-select')
+                const productsGrid = document.getElementById('products-grid')
+
+                function showSkeletons(){
+                    const skeletons = []
+                    for(let i=0;i<6;i++){
+                        skeletons.push(`\
+                        <div class="col-12 col-sm-6 col-md-4">\
+                            <div class="card h-100 shadow-sm">\
+                                <div style="height:220px;background:#e9ecef;" class="skeleton"></div>\
+                                <div class="card-body">\
+                                    <div style="height:18px;background:#e9ecef;width:70%;margin-bottom:8px;border-radius:4px"></div>\
+                                    <div style="height:16px;background:#e9ecef;width:40%;border-radius:4px"></div>\
+                                </div>\
+                            </div>\
+                        </div>`)
+                    }
+                    productsGrid.innerHTML = skeletons.join('')
+                }
+
+                searchForm?.addEventListener('submit', function(){ showSkeletons() })
+                sortSelect?.addEventListener('change', function(){
+                    const params = new URLSearchParams(new FormData(searchForm || document.createElement('form')))
+                    params.set('sort', this.value)
+                    showSkeletons()
+                    window.location = '{% url "store" %}?' + params.toString()
+                })
+            })()
+        </script>
+        {% if products %}
+            <div class="products-grid">
+            {% for product in products %}
+                <div class="card product-card position-relative shadow-sm">
+                    {% if forloop.first %}<span class="badge-new">New</span>{% endif %}
+                    {% if product.price and product.price|floatformat:2 < 20 %}
+                      <span class="badge-discount">% Off</span>
+                    {% endif %}
+                    <img src="{{product.imageURL}}" class="card-img-top" alt="{{product.name}}" style="height:260px;object-fit:cover;">
+                    <div class="card-body">
+                        <h5 class="product-title" title="{{product.name}}">{{product.name}}</h5>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="small muted">★★★★★ <span class="ms-1 muted">(4.8)</span></div>
+                            <div class="price-pill">${{product.price}}</div>
+                        </div>
+
+                        <div class="card-overlay">
+                          <div class="actions">
+                            <a href="{% url 'product_detail' product.id %}" class="btn btn-sm btn-outline-secondary me-2">Quick View</a>
+                            <button data-product={{product.id}} data-action="add" class="btn btn-sm btn-primary update-cart">Add</button>
+                          </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+            </div>
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">No products found. Try adjusting your filters or check back later.</div>
+            </div>
+        {% endif %}
+    </div>
+{% endblock content %}

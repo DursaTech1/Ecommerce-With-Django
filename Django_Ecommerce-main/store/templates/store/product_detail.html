@@ -1,0 +1,50 @@
+{% extends 'store/main.html' %}
+{% load static %}
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card p-3 shadow-sm">
+            <img src="{{ product.imageURL }}" class="main-image mb-3" alt="{{ product.name }}">
+            <div class="gallery">
+                {% for p in product._meta.model.objects.all|slice:":4" %}
+                    <img src="{{ p.imageURL }}" class="thumb {% if forloop.first %}active{% endif %}">
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card p-4 shadow-sm sticky-buy">
+            <h2 class="mb-1">{{ product.name }}</h2>
+            <div class="mb-3">
+                <span class="h4 price-pill">${{ product.price|floatformat:2 }}</span>
+                {% if product.digital %}<span class="badge bg-info text-dark ms-2">Digital</span>{% endif %}
+            </div>
+            <p class="muted">A premium description highlighting features, materials, and benefits that drive conversion. Clear bullet points increase scannability.</p>
+
+            <div class="d-flex align-items-center gap-2 mt-3">
+                <div class="input-group" style="max-width:140px">
+                    <button class="btn btn-outline-secondary" id="qty-decrease">-</button>
+                    <input type="text" id="product-quantity" value="1" class="form-control text-center" style="padding:8px;border-radius:8px;border:1px solid rgba(15,23,42,0.06)">
+                    <button class="btn btn-outline-secondary" id="qty-increase">+</button>
+                </div>
+                <button data-product="{{ product.id }}" data-action="add" class="btn btn-primary btn-lg update-cart">Add to cart</button>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <div class="muted small">Free returns · 30 days</div>
+                <div class="muted small">Fast shipping</div>
+            </div>
+
+            <hr class="my-3">
+            <h6 class="mb-2">Related</h6>
+            <div class="d-flex gap-2 flex-wrap">
+                {% for p in product._meta.model.objects.all|slice:":3" %}
+                    {% if p.id != product.id %}
+                        <a href="{% url 'product_detail' p.id %}" class="btn btn-sm btn-outline-secondary">{{ p.name }}</a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
